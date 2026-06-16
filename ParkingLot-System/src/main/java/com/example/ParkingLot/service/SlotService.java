@@ -1,0 +1,45 @@
+package com.example.ParkingLot.service;
+
+import com.example.ParkingLot.domain.ParkingSlot;
+import com.example.ParkingLot.domain.Vehicle;
+import com.example.ParkingLot.repository.SlotRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public class SlotService {
+    private SlotRepository slotRepository;
+
+    public SlotService(SlotRepository slotRepository){
+        this.slotRepository=slotRepository;
+    }
+
+    public Optional<ParkingSlot> allocateSlot(Vehicle.VehicleType vehicleType){
+        System.out.println("[SERVICE] Allocating slot for vehicle type: "+ vehicleType);
+
+        Optional<ParkingSlot> slot = slotRepository.allocateSlot(vehicleType);
+        if(slot.isPresent()){
+            System.out.println("[SERVICE] slot allocated successfully: " + slot.get().getId());
+        }else{
+            System.out.println("[SERVICE] No slots available for vehicle type: "+ vehicleType);
+        }
+        return slot;
+    }
+
+    public void releaseSlot(UUID slotId){
+        System.out.println("[SERVICE] Releasing slot: "+slotId);
+        slotRepository.releaseSlot(slotId);
+        System.out.println("[SERVICE] Slot released successfully: "+ slotId);
+
+    }
+
+    public ParkingSlot createSlot(Vehicle.VehicleType slotType, int floorNumber){
+
+    }
+
+    public long getAvailableSlotCount(Vehicle.VehicleType vehicleType){
+
+    }
+
+
+}
