@@ -11,6 +11,7 @@ public class SlotService {
     private SlotRepository slotRepository;
 
     public SlotService(SlotRepository slotRepository){
+
         this.slotRepository=slotRepository;
     }
 
@@ -34,10 +35,14 @@ public class SlotService {
     }
 
     public ParkingSlot createSlot(Vehicle.VehicleType slotType, int floorNumber){
+        ParkingSlot slot = new ParkingSlot(slotType, floorNumber);
+        slotRepository.save(slot);
+        return slot;
 
     }
 
     public long getAvailableSlotCount(Vehicle.VehicleType vehicleType){
+        return slotRepository.findAvailableSlots(vehicleType).size();
 
     }
 

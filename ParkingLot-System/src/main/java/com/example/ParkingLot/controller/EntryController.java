@@ -6,6 +6,8 @@ import com.example.ParkingLot.domain.Vehicle;
 import com.example.ParkingLot.dto.EntryResult;
 import com.example.ParkingLot.service.SlotService;
 import com.example.ParkingLot.service.TicketService;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.service.annotation.PostExchange;
 
 import java.util.Optional;
 import java.util.UUID;

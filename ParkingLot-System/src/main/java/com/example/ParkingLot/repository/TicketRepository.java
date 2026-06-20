@@ -24,6 +24,10 @@ public class TicketRepository {
 
     public List<Ticket> findActiveTickets(){
 
+        return tickets.values().stream()
+                .filter(Ticket::isActive)
+                .toList();
+
     }
 
     public void deactivateTicket (UUID ticketId){

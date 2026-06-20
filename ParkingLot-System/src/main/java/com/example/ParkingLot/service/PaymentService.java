@@ -55,10 +55,13 @@ public class PaymentService {
                 System.out.println("[SERVICE] Switching to Stripe gateway for retry");
             }
         }
+        System.out.println("[SERVICE] Payment failed after "+ maxRetries +" attempts");
+        return false;
 
     }
 
     public void setDefaultGateway(PaymentGatewayAdapter gateway){
+
         this.defaultGateway = gateway;
     }
 

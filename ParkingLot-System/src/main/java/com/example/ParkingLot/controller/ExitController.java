@@ -24,7 +24,7 @@ public class ExitController {
         System.out.println("[CONTROLLER] ExitController initialized");
     }
 
-    public ExitResult exitResult(UUID ticketId){
+    public ExitResult exitVehicle(UUID ticketId){
         System.out.println("[CONTROLLER] Vehicle exit request - Ticket: " + ticketId);
         try{
             //Retrieve ticket

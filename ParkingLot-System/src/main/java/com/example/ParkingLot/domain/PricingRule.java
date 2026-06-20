@@ -12,18 +12,16 @@ public class PricingRule {
     private Vehicle.VehicleType vehicleType;
     private double ratePerHour;
     private double flatRate;
-    private RuleType ruleType;
 
     public enum RuleType{
         FLAT, HOURLY
     }
 
-    public PricingRule(Vehicle.VehicleType vehicleType, double ratePerHour, double flatRate,RuleType ruleType){
+    public PricingRule(Vehicle.VehicleType vehicleType, double ratePerHour, double flatRate){
         this.id=UUID.randomUUID();
         this.vehicleType=vehicleType;
         this.ratePerHour=ratePerHour;
         this.flatRate=flatRate;
-        this.ruleType=ruleType;
     }
 
     public void updateRates(double ratePerHour , double flatRate){

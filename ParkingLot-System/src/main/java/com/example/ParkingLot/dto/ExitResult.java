@@ -23,7 +23,7 @@ public class ExitResult {
         return receiptId;
     }
 
-    public double getFees() {
+    public double getFee() {
         return fees;
     }
 

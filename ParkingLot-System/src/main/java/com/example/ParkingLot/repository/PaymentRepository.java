@@ -4,6 +4,7 @@ import com.example.ParkingLot.domain.Payment;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class PaymentRepository {
     private Map<UUID, Payment> payments = new ConcurrentHashMap<>();
@@ -23,11 +24,37 @@ public class PaymentRepository {
         }
     }
 
-    public Optional<Payment> findById(UUID ticketId){
-
+    public Optional<Payment> findById(UUID paymentId){
+       return Optional.ofNullable(payments.get(paymentId));
     }
 
     public List<Payment> findByTicketId(UUID ticketId){
+        List<UUID> paymentIds = ticketToPayments.get(ticketId);
+        if(paymentIds != null){
+            return paymentIds.stream()
+                    .map(payments::get)
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return new ArrayList<>();
+    }
 
+    public List<Payment> findAll(){
+        return new ArrayList<>(payments.values());
+    }
+
+    public void delete( UUID paymentId){
+        Payment payment = payments.remove(paymentId);
+        if(payment != null){
+            List<UUID> ticketPayments = ticketToPayments.get(payment.getTicketId());
+            if(ticketPayments != null){
+                ticketToPayments.remove(paymentId);
+            }
+        }
+    }
+
+    public void clear(){
+        payments.clear();;
+        ticketToPayments.clear();
     }
 }

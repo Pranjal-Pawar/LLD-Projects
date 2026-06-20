@@ -8,20 +8,25 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 
 public class SlotRepository {
     private Map<UUID, ParkingSlot> slots = new ConcurrentHashMap<>();
 
-    public void save(ParkingSlot parkingSlot){
+    public ParkingSlot save(ParkingSlot parkingSlot){
+        slots.put(parkingSlot.getId(),parkingSlot);
+        return parkingSlot;
 
     }
 
-    public ParkingSlot findById(UUID slotId){
-
+    public Optional<ParkingSlot> findById(UUID slotId){
+       return Optional.ofNullable(slots.get(slotId));
     }
 
     public List<ParkingSlot> findAvailableSlots(Vehicle.VehicleType vehicleType){
-
+        return slots.values().stream()
+                .filter(slot -> slot.getSlotType() ==vehicleType && !slot.isOccupied())
+                .collect(Collectors.toList());
     }
 
     public Optional<ParkingSlot> allocateSlot(Vehicle.VehicleType vehicleType){
@@ -39,5 +44,17 @@ public class SlotRepository {
              slot.setOccupied(false);
              return slot;
         });
+    }
+
+    public Map<Vehicle.VehicleType,Long> getSlotStatistics(){
+        return slots.values().stream()
+                .collect(Collectors.groupingBy(
+                        ParkingSlot::getSlotType,
+                        Collectors.counting()
+                ));
+    }
+
+    public void clear() {
+        slots.clear();
     }
 }

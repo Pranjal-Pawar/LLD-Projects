@@ -56,4 +56,12 @@ public class PricingService {
         return hours * ratePerHour;
 
     }
+
+    public void  addPricingRule(PricingRule rule){
+        pricingRuleRespository.save(rule);
+    }
+
+    public void updatePricingRule(PricingRule rule){
+        pricingRuleRespository.update(rule);
+    }
 }
