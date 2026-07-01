@@ -4,9 +4,11 @@ import com.example.LoggingFrameworkApplication.core.LogAppender;
 import com.example.LoggingFrameworkApplication.core.LogFormatter;
 import com.example.LoggingFrameworkApplication.core.LogLevel;
 import com.example.LoggingFrameworkApplication.core.LogMessage;
+import com.example.LoggingFrameworkApplication.formatters.SimpleFormatter;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 
 /**
  * Appender that writes log messages to a database table.
@@ -26,58 +28,81 @@ public class DatabaseAppender implements LogAppender {
     public DatabaseAppender(String tableName,LogLevel level){
         this.tableName=tableName;
         this.level=level;
-        this.formatter= new SimpleFormatter();
+        this.formatter = new SimpleFormatter();
         //Note: In a real implementation, you'd get the connection from a pool
         this.connection = null;
     }
 
     public void setConnection(Connection connection){
+        this.connection = connection;
+        initializeStatement();
 
     }
 
     private void initializeStatement(){
-
+        if(connection != null){
+            try{
+                String sql = "INSERT INTO"+ tableName +"(timestamp,level,message,source) VALUES(?,?,?,?)";
+                insertStatement = connection.prepareStatement(sql);
+            } catch (Exception e){
+                System.out.println("Failed to initialize DatabaseAppender: " +e.getMessage());
+            }
+        }
     }
 
     @Override
     public void append(LogMessage message){
+         if(!isEnabled(message.getLevel()) ||connection==null|| insertStatement ==null){
+             return;
+         }
 
+         try {
+             insertStatement.setTimestamp(1,java.sql.Timestamp.from(message.getTimestamp()));
+             insertStatement.setString(2,message.getLevel().toString());
+             insertStatement.setString(3,message.getMessage());
+             insertStatement.setString(4,message.getSource());
+             insertStatement.executeUpdate();
+         }catch (Exception e){
+             System.out.println("Failed to write to database: " + e.getMessage());
+         }
     }
 
     @Override
     public void setLevel(LogLevel level){
-
+        this.level= level;
     }
 
     @Override
     public LogLevel getLevel(){
-
+        return level;
     }
 
     @Override
     public boolean isEnabled(LogLevel level){
-
+        return level.isGreaterOrEqual(this.level);
     }
 
     @Override
     public void setFormatter(LogFormatter formatter){
-
+         this.formatter = formatter;
     }
 
     @Override
     public LogFormatter getFormatter(){
-
+        return formatter;
     }
 
     public String getTableName(){
-
+        return tableName;
     }
 
     public void close(){
-
+        if(insertStatement != null){
+            try {
+                insertStatement.close();
+            }catch (SQLException e){
+                System.out.println("Failed to close statement: "+ e.getMessage());
+            }
+        }
     }
-
-
-
-
 }

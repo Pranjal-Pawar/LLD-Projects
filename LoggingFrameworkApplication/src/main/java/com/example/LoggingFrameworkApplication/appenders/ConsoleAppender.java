@@ -1,9 +1,9 @@
 package com.example.LoggingFrameworkApplication.appenders;
 
 import com.example.LoggingFrameworkApplication.core.*;
+import com.example.LoggingFrameworkApplication.formatters.SimpleFormatter;
 
 import java.io.PrintStream;
-import java.util.logging.SimpleFormatter;
 
 /**
  * Appender that writes log messages to the console (System.out/System.err).
@@ -20,40 +20,52 @@ public class ConsoleAppender implements LogAppender {
     public ConsoleAppender(LogLevel level){
         this.level = level;
         this.formatter= new SimpleFormatter();
-        this.outputStream= System.out;
+        this.outputStream = System.out;
     }
 
     @Override
     public void append(LogMessage message){
+       if(!isEnabled(message.getLevel())){
+           return;
+       }
+
+       String formattedMessage = formatter.format(message);
+
+       //Use System.err for ERROR and FATAL levels
+        if(message.getLevel() == LogLevel.ERROR || message.getLevel() == LogLevel.FATAL) {
+            System.err.println(formattedMessage);
+        } else {
+            outputStream.println(formattedMessage);
+        }
 
     }
 
     @Override
     public void setLevel(LogLevel level){
-
+        this.level = level;
     }
 
     @Override
     public LogLevel getLevel(){
-
+        return level;
     }
 
     @Override
     public boolean isEnabled(LogLevel level){
-
+        return level.isGreaterOrEqual(this.level);
     }
 
     @Override
     public void setFormatter(LogFormatter formatter){
-
+        this.formatter = formatter;
     }
 
     @Override
     public LogFormatter getFormatter(){
-
+        return formatter;
     }
 
     public void setOutputStream(PrintStream outputStream){
-
+        this.outputStream = outputStream;
     }
 }

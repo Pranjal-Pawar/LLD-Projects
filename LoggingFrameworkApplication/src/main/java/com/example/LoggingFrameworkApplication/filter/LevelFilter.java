@@ -15,22 +15,23 @@ public class LevelFilter implements LogFilter {
     }
 
     public LevelFilter(LogLevel level){
+        this.level = level;
 
     }
 
     @Override
     public  boolean shouldLog(LogMessage message){
-
+        return message.getLevel().isGreaterOrEqual(level);
     }
 
     @Override
     public void setLevel(LogLevel level){
-
+       this.level = level;
     }
 
     @Override
     public LogLevel getLevel(){
-
+      return  level;
     }
 
 }

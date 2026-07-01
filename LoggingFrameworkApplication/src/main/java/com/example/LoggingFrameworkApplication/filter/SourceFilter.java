@@ -21,32 +21,37 @@ public class SourceFilter implements LogFilter {
 
     @Override
     public boolean shouldLog(LogMessage message){
-
+        if(message.getSource() == null){
+            return !include; //If no source, exclude if we're including, include if we're excluding
+        }
+        boolean matches= message.getSource().contains(sourcePattern);
+        return include ? matches : !matches;
     }
 
     @Override
     public void setLevel(LogLevel level){
+        this.level= level;
     }
 
     @Override
     public LogLevel getLevel(){
-
+       return level;
     }
 
     public String getSourcePattern(){
-
+         return sourcePattern;
     }
 
     public void setSourcePattern(String sourcePattern){
-
+       this.sourcePattern = sourcePattern;
     }
 
     public boolean isInclude(){
-
+        return include;
     }
 
     public void setInclude(boolean include){
-
+        this.include = include;
     }
 
 }
